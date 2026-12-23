@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAP MM Quiz – Prüfungsvorbereitung</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e5e7eb;
+      --green-bg: #ecfdf5;
+      --green-border: #10b981;
+      --green-text: #065f46;
+      --red-bg: #fef2f2;
+      --red-border: #ef4444;
+      --red-text: #991b1b;
+      --soft-btn: #eef2ff;
+      --soft-btn-text: #1e3a8a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+    .hidden { display: none !important; }
+
+    /* Start Screen */
+    .logo-box {
+      width: 68px; height: 68px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 24px;
+      margin: 0 auto 14px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    }
+    h1 { font-size: 24px; font-weight: 800; text-align: center; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); text-align: center; font-size: 14px; margin-bottom: 22px; }
+
+    .mode-grid {
+      display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px;
+    }
+    .mode-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn:hover { border-color: var(--primary); background: #f8faff; }
+    .mode-btn.active { border-color: var(--primary); background: #eff6ff; }
+    .mode-title { font-weight: 700; font-size: 15px; color: var(--text); }
+    .mode-desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    .stats-row {
+      display: flex; justify-content: space-between; gap: 8px;
+      background: #f9fafb; border-radius: 12px; padding: 12px;
+      margin-bottom: 18px; font-size: 13px; color: var(--muted);
+    }
+    .stats-row b { color: var(--text); display: block; font-size: 16px; }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 4px; font-size: 14px; margin-bottom: 16px;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+    .btn-soft { background: var(--soft-btn); color: var(--soft-btn-text); }
+    .btn-soft:hover { background: #e0e7ff; }
+    .btn-outline {
+      background: #fff; color: var(--text); border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { background: #f9fafb; }
+    .btn-sm {
+      padding: 8px 14px; width: auto; font-size: 13px; border-radius: 10px;
+    }
+
+    /* Quiz Screen */
+    .progress-wrap {
+      width: 100%; height: 6px; background: #e5e7eb;
+      border-radius: 99px; overflow: hidden; margin-bottom: 14px;
+    }
+    .progress-bar {
+      height: 100%; background: var(--primary); width: 0%;
+      transition: width 0.25s ease;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; font-size: 13px; color: var(--muted);
+    }
+    .timer-badge {
+      font-variant-numeric: tabular-nums;
+      background: #fef3c7; color: #92400e;
+      padding: 4px 10px; border-radius: 99px; font-weight: 700; font-size: 12.5px;
+    }
+    .question-text {
+      font-size: 18px; font-weight: 800; line-height: 1.38; margin-bottom: 8px;
+    }
+    .hint {
+      font-size: 13px; color: var(--muted); margin-bottom: 16px;
+    }
+    .options-list {
+      display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;
+    }
+    .option {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      font-size: 14.5px;
+      user-select: none;
+    }
+    .option:hover { border-color: #cbd5e1; background: #f8fafc; }
+    .option.selected { border-color: var(--primary); background: #eff6ff; }
+    .option.correct {
+      border-color: var(--green-border); background: var(--green-bg); color: var(--green-text);
+    }
+    .option.wrong {
+      border-color: var(--red-border); background: var(--red-bg); color: var(--red-text);
+    }
+    .option.missed {
+      border: 1.5px dashed var(--green-border); background: #f0fdf4; color: var(--green-text);
+    }
+    .checkbox-ui {
+      width: 22px; height: 22px; min-width: 22px;
+      border-radius: 6px;
+      border: 2px solid #cbd5e1;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; color: #fff;
+      margin-top: 1px;
+    }
+    .option.selected .checkbox-ui { background: var(--primary); border-color: var(--primary); }
+    .option.correct .checkbox-ui { background: var(--green-border); border-color: var(--green-border); }
+    .option.wrong .checkbox-ui { background: var(--red-border); border-color: var(--red-border); }
+    .option.missed .checkbox-ui { border-color: var(--green-border); color: var(--green-border); }
+    .opt-sub { font-size: 12px; font-weight: 600; margin-top: 4px; opacity: 0.9; }
+
+    .feedback-box {
+      font-size: 13.5px; padding: 10px 12px; border-radius: 10px;
+      margin-bottom: 14px; background: #f3f4f6; color: #374151;
+    }
+    .feedback-box.ok { background: var(--green-bg); color: var(--green-text); }
+    .feedback-box.bad { background: var(--red-bg); color: var(--red-text); }
+
+    .actions { display: flex; flex-direction: column; gap: 8px; }
+    .mark-btn.marked { background: #fef3c7; color: #92400e; }
+
+    /* Summary Screen */
+    .score-circle {
+      width: 110px; height: 110px; border-radius: 50%;
+      margin: 12px auto 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 28px;
+      background: #eff6ff; color: var(--primary); border: 4px solid var(--primary);
+    }
+    .score-circle span { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .review-list {
+      max-height: 280px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 8px;
+      margin: 16px 0;
+    }
+    .review-item {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .review-item.ok { border-left: 4px solid var(--green-border); }
+    .review-item.bad { border-left: 4px solid var(--red-border); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- START SCREEN -->
+    <div id="start-screen" class="card">
+      <div class="logo-box">MM</div>
+      <h1>SAP MM Quiz</h1>
+      <p class="subtitle">Prüfungsvorbereitung • 48 Fragen (S4500 / S4520)</p>
+
+      <div class="stats-row">
+        <div><b id="stat-total">48</b>Gesamt</div>
+        <div><b id="stat-review">0</b>Wiederholen</div>
+        <div><b id="stat-last">–</b>Letztes Ergebnis</div>
+      </div>
+
+      <div class="mode-grid">
+        <button class="mode-btn active" data-mode="drill">
+          <div class="mode-title">Drill-Modus (Lernen)</div>
+          <div class="mode-desc">Sofortige Rückmeldung nach jeder Frage, ohne Zeitlimit.</div>
+        </button>
+        <button class="mode-btn" data-mode="exam">
+          <div class="mode-title">Exam-Modus (Prüfung)</div>
+          <div class="mode-desc">60 Minuten Timer, Auswertung erst am Ende.</div>
+        </button>
+        <button class="mode-btn" data-mode="review">
+          <div class="mode-title">Zum Wiederholen markiert</div>
+          <div class="mode-desc">Nur Fragen, die du markiert hast (<span id="review-count-inline">0</span>).</div>
+        </button>
+      </div>
+
+      <div class="toggle-row">
+        <span>Antworten &amp; Fragen mischen</span>
+        <input type="checkbox" id="shuffle-toggle" checked style="width:18px;height:18px;cursor:pointer;" />
+      </div>
+
+      <button id="start-btn" class="btn btn-primary">Quiz starten</button>
+      <button id="clear-data-btn" class="btn btn-soft" style="margin-top:8px;font-size:13px;padding:10px;">Markierungen zurücksetzen</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="card hidden">
+      <div class="progress-wrap"><div id="progress-bar" class="progress-bar"></div></div>
+      <div class="topbar">
+        <span id="q-counter">Frage 1 von 48</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="timer-badge" class="timer-badge hidden">60:00</span>
+          <button id="quit-btn" class="btn btn-soft btn-sm">Beenden</button>
+        </div>
+      </div>
+
+      <div id="question-text" class="question-text"></div>
+      <div id="question-hint" class="hint"></div>
+      <div id="options-list" class="options-list"></div>
+      <div id="feedback-box" class="feedback-box hidden"></div>
+
+      <div class="actions">
+        <button id="check-btn" class="btn btn-primary">Prüfen</button>
+        <button id="mark-btn" class="btn btn-soft mark-btn">Zum Wiederholen markieren</button>
+        <button id="next-btn" class="btn btn-primary hidden">Weiter</button>
+        <button id="finish-early-btn" class="btn btn-soft hidden">Jetzt beenden</button>
+      </div>
+    </div>
+
+    <!-- SUMMARY SCREEN -->
+    <div id="summary-screen" class="card hidden">
+      <h1>Ergebnis</h1>
+      <p class="subtitle" id="summary-subtitle"></p>
+      <div class="score-circle">
+        <div id="score-pct">0%</div>
+        <span id="score-frac">0 / 0</span>
+      </div>
+      <div id="review-list" class="review-list"></div>
+      <div class="actions">
+        <button id="retry-wrong-btn" class="btn btn-primary hidden">Nur falsche Fragen wiederholen</button>
+        <button id="home-btn" class="btn btn-soft">Zurück zum Start</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RAW_QUESTIONS = [{"id": "MM-1-Q01", "modul": "MM", "kategorie": 1, "frage_nr": 1, "question": "Auf welche Art und Weise können Orderbuchsätze verwendet werden?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Im Orderbuch können maximal 20 Orderbuchsätze verwendet werden", "is_correct": false}, {"id": 2, "text": "Der Gültigkeitszeitraum gibt den Zeitraum an, in dem der Orderbuchsatz gültig ist.", "is_correct": true}, {"id": 3, "text": "Die Verwendung von Orderbuchsätzen kann für alle fremdbeschafften Materialien in einem Werk erzwungen werden.", "is_correct": true}, {"id": 4, "text": "Um einen Lieferanten für ein Material mithilfe eines Orderbuchsatzes mit dem Sperrkennzeichen auszuschliessen, müssen mindestens ein Infosatz für den Lieferanten und ein Materialstammsatz im System vorhanden sein.", "is_correct": false}]}, {"id": "MM-1-Q02", "modul": "MM", "kategorie": 1, "frage_nr": 2, "question": "Worin unterscheiden sich die Einzelfreigabe und die Sammelfreigabe von Bestellanforderungen?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Die Sammelfreigabe ist nur mit Freigabecodes möglich, die für diesen besonderen Zweck der Sammelfreigabe definiert werden.", "is_correct": false}, {"id": 2, "text": "Sie können die Einzelfreigabe verwenden, um Positionen in verschiedenen Bestellanforderungen gleichzeitig freizugeben.", "is_correct": false}, {"id": 3, "text": "Mit der Sammelfreigebe können Sie u.a. Positionen von mehreren Bestellanforderungen gleichzeitig freigeben.", "is_correct": true}, {"id": 4, "text": "Einzelne Positionen in einer Bestellanforderung können unabhängig voneinander freigegeben und abgelehnt werden.", "is_correct": true}]}, {"id": "MM-1-Q03", "modul": "MM", "kategorie": 1, "frage_nr": 3, "question": "Sie haben mit einem Lieferanten für eine Bestellung einen einmaligen Rabatt ausgehandelt. Wo müssen Sie diese Kondition erfassen, damit der Rabatt für jede Position zur Anwendung kommt?", "select_count": 1, "type": "single", "options": [{"id": 1, "text": "In den allgemeinen Konditionen zum Lieferanten", "is_correct": false}, {"id": 2, "text": "In den Zahlungsbedingungen der Bestellung", "is_correct": false}, {"id": 3, "text": "In den Positionskonditionen für die einzelnen Bestellposition", "is_correct": false}, {"id": 4, "text": "In den Kopfkonditionen der Bestellung.", "is_correct": true}]}, {"id": "MM-1-Q04", "modul": "MM", "kategorie": 1, "frage_nr": 4, "question": "Auf welche Art können Einkaufsorganisationen definiert und verwendet werden?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Die Einkaufsdaten im Materialstammsatz müssen für jede Einkaufsorganisation angelegt werden.", "is_correct": false}, {"id": 2, "text": "Bei der Pflege von Konditionen im Einkauf muss eine Einkaufsorganisation eingegeben werden.", "is_correct": true}, {"id": 3, "text": "Eine Einkaufsorganisation kann für mehrere Buchungskreise zuständig sein.", "is_correct": true}, {"id": 4, "text": "Ein Werk kann nur genau einer Einkaufsorganisation zugeordnet werden.", "is_correct": false}]}, {"id": "MM-1-Q05", "modul": "MM", "kategorie": 1, "frage_nr": 5, "question": "Wann entsteht eine Konsignationsverbindlichkeit gegenüber dem Lieferanten einer Konsignationsbestellung", "select_count": 1, "type": "single", "options": [{"id": 1, "text": "Sobald der Lieferant die Waren einplant", "is_correct": false}, {"id": 2, "text": "Nachdem der Wareneingang gebucht wurde", "is_correct": false}, {"id": 3, "text": "Nach der Entnahme aus den Lieferantenkonsignationslagern", "is_correct": true}, {"id": 4, "text": "Nachdem die Bestellung erfolgreich übermittelt wurde", "is_correct": false}]}, {"id": "MM-1-Q06", "modul": "MM", "kategorie": 1, "frage_nr": 6, "question": "Sie bestellen ein Material zu einem bestimmten Preis. Sie finden das Feld für den unbewerteten Wareneingang auf der Registerkarte \"Lieferung\" in den Positionsdetaildaten der Bestellung. Was passiert, wenn Sie dieses Kennzeichen setzen?", "select_count": 1, "type": "single", "options": [{"id": 1, "text": "Die Bestellposition wird bis zum Rechnungseingang nicht bewertet.", "is_correct": true}, {"id": 2, "text": "Der Preis und die Menge werden während eines Wareneingangs nicht aktualisiert.", "is_correct": false}, {"id": 3, "text": "Die Bestellposition wird nicht bewertet.", "is_correct": false}, {"id": 4, "text": "Es können keine Wareneingänge mit Bezug auf die Bestellung gebucht werden.", "is_correct": false}]}, {"id": "MM-1-Q07", "modul": "MM", "kategorie": 1, "frage_nr": 7, "question": "Bei der Beschaffung bestimmter Materialien und Dienstleistungen ist das zu verwendende Kontierungsobjekt zum Zeitpunkt der Beschaffung unklar. Um zu vermeiden, dass Kontierungsdetails eingegeben werden müssen, müssen Sie den Kontierungstyp \"U\" (Unbekannt) verwenden. In welchen Belegen ist der Kontierungstyp \"U\" zulässig?", "select_count": 3, "type": "multi", "options": [{"id": 1, "text": "In allen Bestellungen", "is_correct": false}, {"id": 2, "text": "Bei Dienstleistungsbestellungen", "is_correct": true}, {"id": 3, "text": "Bei Konsignationsbestellungen", "is_correct": false}, {"id": 4, "text": "Bei Limitbestellungen", "is_correct": true}, {"id": 5, "text": "Bei Bestellanforderungen", "is_correct": true}]}, {"id": "MM-1-Q08", "modul": "MM", "kategorie": 1, "frage_nr": 8, "question": "Daten eines Geschäftspartners, die für den Lieferanten relevant sind, werden in welche der folgenden Kategorien unterteilt?", "select_count": 3, "type": "multi", "options": [{"id": 1, "text": "Allgemeine Daten", "is_correct": true}, {"id": 2, "text": "Buchhaltungsdaten", "is_correct": true}, {"id": 3, "text": "Verschiedene Daten", "is_correct": false}, {"id": 4, "text": "Geschäftsbereichsdaten", "is_correct": false}, {"id": 5, "text": "Einkaufsdaten", "is_correct": true}]}, {"id": "MM-1-Q09", "modul": "MM", "kategorie": 1, "frage_nr": 9, "question": "Welche Kontraktarten stehen im SAP-System zur Verfügung?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Mengenkontrakt", "is_correct": true}, {"id": 2, "text": "Wertkontrakt", "is_correct": true}, {"id": 3, "text": "Werkskontrakt", "is_correct": false}, {"id": 4, "text": "Lieferkontrakt", "is_correct": false}]}, {"id": "MM-1-Q10", "modul": "MM", "kategorie": 1, "frage_nr": 10, "question": "Sie können die SAP-Fiori-App \"Bestellungen verwalten\" zum Anlegen neuer Bestellungen verwenden. Welche Positionstypen können Sie beim Anlegen einer neuen Bestellposition verwenden?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Warengruppe", "is_correct": false}, {"id": 2, "text": "Streckenbestellung", "is_correct": true}, {"id": 3, "text": "Material unbekannt", "is_correct": false}, {"id": 4, "text": "Normal", "is_correct": true}]}, {"id": "MM-1-Q11", "modul": "MM", "kategorie": 1, "frage_nr": 11, "question": "Wofür steht ein \"Verbrauchsmaterial\" in der SAP-Terminologie?", "select_count": 1, "type": "single", "options": [{"id": 1, "text": "Ein Verbrauchsmaterial ist ein Material, das Gegenstand eines Beschaffungsprozesses ist, bei dem keine Kontierung im Beschaffungsbeleg erforderlich ist.", "is_correct": false}, {"id": 2, "text": "Ein Verbrauchsmaterial ist ein Material, das Gegenstand eines Beschaffungsprozesses ist und das mit Kostenartenkonten oder Anlagenkonten wertmäßig abgerechnet wird.", "is_correct": true}, {"id": 3, "text": "Ein Verbrauchsmaterial ist ein Material, das Gegenstand eines Beschaffungsprozesses ist, bei dem eine Kontierung im Beschaffungsbeleg erforderlich ist. Mehrere Kontierungstypen können in einer Bestellposition verwendet werden.", "is_correct": false}, {"id": 4, "text": "Ein Verbrauchsmaterial ist ein Material, das Gegenstand eines Beschaffungsprozesses ist und das mit Kostenartenkonten oder Anlagenkonten mengenmäßig abgerechnet wird.", "is_correct": false}]}, {"id": "MM-1-Q12", "modul": "MM", "kategorie": 1, "frage_nr": 12, "question": "Wenn das System eine Bestellanforderung sperrt, wird die Registerkarte \"Freigabestrategie\" angezeigt, die weitere Informationen zur Freigabe enthält. Welche Informationen werden auf dieser Registerkarte angezeigt?", "select_count": 3, "type": "multi", "options": [{"id": 1, "text": "Die Freigabestrategie", "is_correct": true}, {"id": 2, "text": "Das Freigabedatum", "is_correct": false}, {"id": 3, "text": "Die für die Freigabe zuständige Person", "is_correct": false}, {"id": 4, "text": "Das Freigabekennzeichen", "is_correct": true}, {"id": 5, "text": "Die Freigabegruppe", "is_correct": true}]}, {"id": "MM-1-Q13", "modul": "MM", "kategorie": 1, "frage_nr": 13, "question": "Welche Aussagen über unbewerteten Wareneingang für Verbrauchsmaterial sind richtig?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Zum Zeitpunkt des Wareneingangs findet keine Buchung auf dem Verbrauchskonto statt.", "is_correct": true}, {"id": 2, "text": "Beim Rechnungseingang wird das Verbrauchskonto mit dem Rechnungsbetrag belastet. Bei einem Material mit einem gleitenden Durchschnittspreis wird dieser neu berechnet.", "is_correct": false}, {"id": 3, "text": "Beim Rechnungseingang wird das Verbrauchskonto mit dem Rechnungsbetrag belastet. Die Gegenbuchung erfolgt direkt auf das Kreditorenkonto.", "is_correct": true}, {"id": 4, "text": "Es wird eine Gegenbuchung auf dem WE/RE-Verrechnungskonto vorgenommen.", "is_correct": false}]}, {"id": "MM-1-Q14", "modul": "MM", "kategorie": 1, "frage_nr": 14, "question": "Welche Positionstypen sind sowohl in der Bestelltransaktion als auch in der Bestellanforderungstransaktion zulässig?", "select_count": 3, "type": "multi", "options": [{"id": 1, "text": "Warengruppe", "is_correct": false}, {"id": 2, "text": "Lohnbearbeitung", "is_correct": true}, {"id": 3, "text": "Material unbekannt", "is_correct": false}, {"id": 4, "text": "Standard", "is_correct": true}, {"id": 5, "text": "Konsignation", "is_correct": true}]}, {"id": "MM-1-Q15", "modul": "MM", "kategorie": 1, "frage_nr": 15, "question": "Sie haben sich entschieden, Lieferpläne zu verwenden, und sind dabei, einen Rahmenvertrag anzulegen. Was müssen Sie tun, um sicherzustellen, dass die Abrufdokumentation auch verfügbar ist?", "select_count": 1, "type": "single", "options": [{"id": 1, "text": "Sie wählen die Belegart LPA.", "is_correct": true}, {"id": 2, "text": "Sie wählen die Belegart LP.", "is_correct": false}, {"id": 3, "text": "Sie setzen im Lieferplan und im Materialstammsatz das Kennzeichen \"mit Abrufdokumentation\".", "is_correct": false}, {"id": 4, "text": "Sie setzen im Lieferplan das Kennzeichen \"mit Abrufdokumentation\".", "is_correct": false}]}, {"id": "MM-1-Q16", "modul": "MM", "kategorie": 1, "frage_nr": 16, "question": "Wie können Freigabeverfahren für Bestellanforderungen verwendet werden?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Das Freigabekennzeichen steuert, ob die Bestellanforderung in eine Anfrage, jedoch nicht in eine Bestellung umgewandelt werden kann.", "is_correct": true}, {"id": 2, "text": "Der Genehmigungsprozess für Bestellanforderungen wird durch eine Freigabestrategie definiert. In dieser werden die zu verwendenden Freigabecodes sowie die Reihenfolge festgelegt, in der Genehmigungen erfolgen müssen.", "is_correct": true}, {"id": 3, "text": "Der Ersteller der Bestellanforderung kann entscheiden, welche Freigabestrategie für die Bestellanforderung verwendet werden soll.", "is_correct": false}, {"id": 4, "text": "Wie Bestellungen werden auch Bestellanforderungen auf Kopfebene gesperrt. Im Allgemeinen ist eine Freigabe nur auf Kopfebene möglich.", "is_correct": false}]}, {"id": "MM-1-Q17", "modul": "MM", "kategorie": 1, "frage_nr": 17, "question": "Bei Konditionen kann generell zwischen zeitabhängigen und zeitunabhängigen Konditionen differenziert werden. In welchen der folgenden Belege/Stammdaten können allgemein nur zeitabhängige Konditionen gepflegt werden?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "In Bestellungen", "is_correct": false}, {"id": 2, "text": "In Infosätzen", "is_correct": true}, {"id": 3, "text": "In Lieferplänen", "is_correct": false}, {"id": 4, "text": "In Kontrakten", "is_correct": true}]}, {"id": "MM-1-Q18", "modul": "MM", "kategorie": 1, "frage_nr": 18, "question": "Was sind einige Merkmale der Verwendung von Rechnungsplänen?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Sie können mit der SAP-Fiori-App \"Bestellungen verwalten\" angelegt werden.", "is_correct": false}, {"id": 2, "text": "Es handelt sich um eigenständige Belegtypen.", "is_correct": false}, {"id": 3, "text": "Rechnungen können basierend auf den Terminen in der Bestellposition automatisch angelegt werden.", "is_correct": true}, {"id": 4, "text": "Sie können NICHT mit einer Bestellanforderung angefordert werden.", "is_correct": true}]}, {"id": "MM-1-Q19", "modul": "MM", "kategorie": 1, "frage_nr": 19, "question": "Was sind einige Merkmale einer Limitbestellung?", "select_count": 3, "type": "multi", "options": [{"id": 1, "text": "Zu einer Limitbestellung kann kein Wareneingang erfasst werden.", "is_correct": true}, {"id": 2, "text": "Eine Limitbestellung kann nur für die Beschaffung von Materialien, nicht aber für die Beschaffung von Dienstleistungen verwendet werden.", "is_correct": false}, {"id": 3, "text": "Bei einer Limitbestellung muss Positionstyp B verwendet werden.", "is_correct": true}, {"id": 4, "text": "Eine Limitbestellung hat einen Gültigkeitszeitraum.", "is_correct": true}, {"id": 5, "text": "Auf Kopfebene einer Limitbestellung wird ein Maximalwert erfasst. Rechnungen mit Bezug auf diese Bestellung können bis zu diesem Betrag erfasst werden.", "is_correct": false}]}, {"id": "MM-1-Q20", "modul": "MM", "kategorie": 1, "frage_nr": 20, "question": "Zusätzlich zu den \"normalen\" Beschaffungsprozessen wird auch eine Reihe spezieller Beschaffungsprozesse unterstützt. Welche speziellen Funktionen müssen berücksichtigt werden?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Eine Umlagerungsbestellung wird zur Beschaffung und Lieferung von Waren innerhalb eines Unternehmens verwendet.", "is_correct": true}, {"id": 2, "text": "Bei der Lohnbearbeitung liefert der Lieferant ein bestelltes Endprodukt und der Auftraggeber muss alle Materialien bereitstellen, die für die Fertigung dieses Endprodukts erforderlich sind.", "is_correct": true}, {"id": 3, "text": "Bei der Lohnbearbeitung wird der Positionstyp B in der Bestellung verwendet.", "is_correct": false}, {"id": 4, "text": "Bei der Lieferantenkonsignation wird der Positionstyp L in der Konsignationsbestellung verwendet.", "is_correct": false}]}, {"id": "MM-1-Q21", "modul": "MM", "kategorie": 1, "frage_nr": 21, "question": "Sie möchten die Mehrfachkontierung bei einer Bestellung von Verbrauchsmaterialien verwenden. Wie können die Beträge auf die einzelnen Kontierungsobjekte verteilt werden?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Prozentual", "is_correct": true}, {"id": 2, "text": "Betragsmäßig", "is_correct": true}, {"id": 3, "text": "In der definierten Reihenfolge", "is_correct": false}, {"id": 4, "text": "Nach Basismengeneinheit", "is_correct": false}]}, {"id": "MM-1-Q22", "modul": "MM", "kategorie": 1, "frage_nr": 22, "question": "Welche der folgenden Daten benötigen Sie immer, um einen Lieferplan für ein Material anzulegen?", "select_count": 3, "type": "multi", "options": [{"id": 1, "text": "Eine Zielmenge", "is_correct": true}, {"id": 2, "text": "Einen Zielwert", "is_correct": false}, {"id": 3, "text": "Ein Werk", "is_correct": true}, {"id": 4, "text": "Ein Abruferstellungsprofil", "is_correct": false}, {"id": 5, "text": "Ein Beginndatum", "is_correct": true}]}, {"id": "MM-1-Q23", "modul": "MM", "kategorie": 1, "frage_nr": 23, "question": "Welche der folgenden Infotypen können Sie auswählen, wenn Sie einen neuen Infosatz anlegen?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Lohnbearbeitung", "is_correct": true}, {"id": 2, "text": "Streckenbestellung", "is_correct": false}, {"id": 3, "text": "Limit", "is_correct": false}, {"id": 4, "text": "Konsignation", "is_correct": true}]}, {"id": "MM-1-Q24", "modul": "MM", "kategorie": 1, "frage_nr": 24, "question": "Sie verwenden Kontrakte zur Optimierung Ihres Bestellungsprozesses. Warum kann es nützlich sein, Kontrakte zu verwenden?", "select_count": 1, "type": "single", "options": [{"id": 1, "text": "Die Einhaltung der Ziele (Wert oder Menge) kann einfacher überwacht werden.", "is_correct": true}, {"id": 2, "text": "Die Verwendung von Kontrakten beschleunigt den Prozesss der Materialbedarfsplanung, da einzelne Abrufe direkt als Ergebnis des MRP-Laufs generiert werden können.", "is_correct": false}, {"id": 3, "text": "Die Liefertermine können vorzeitig geplant und als Vorschau an den Lieferanten gesendet werden.", "is_correct": false}, {"id": 4, "text": "Die Verwendung von Kontrakten reduziert das Belegvolumen erheblich, da die einzelnen Abrufe keine eigenständigen Belege sind. Sie werden in der Abrufdokumentation als Teil des Kontrakts gespeichert.", "is_correct": false}]}, {"id": "MM-1-Q25", "modul": "MM", "kategorie": 1, "frage_nr": 25, "question": "Sie benötigen Büromaterial für Ihre Abteilung und legen hierfür eine Bestellanforderung an, Da das Büromaterial nicht bestandsmäßig geführt wird, müssen Sie Ihre Kostenstelle angeben. Was müssen Sie zuerst eingeben, um die Kontierungsdaten definieren zu können?", "select_count": 1, "type": "single", "options": [{"id": 1, "text": "Das Kennzeichen \"Keine Bestandsführung\"", "is_correct": false}, {"id": 2, "text": "Den Kontierungstyp \"Kostenstelle\"", "is_correct": true}, {"id": 3, "text": "Den Aktivitätstyp \"Kostenstelle\"", "is_correct": false}, {"id": 4, "text": "Den Positionstyp \"Verbrauchsmaterial\"", "is_correct": false}]}, {"id": "MM-1-Q26", "modul": "MM", "kategorie": 1, "frage_nr": 26, "question": "Im Rahmen der Bezugsquellenfindung verwenden Sie Quotierungen, um Ihre Bedarfe gleichmäßig zu splitten. Innerhalb der Quotierung können Sie eine Quotenbasismenge festlegen. Welche der folgenden Aussagen zur Quotenbasismenge sind richtig?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Die Definition einer Quotenbasismenge ist obligatorisch, wenn Sie eine neue Quotierung anlegen.", "is_correct": false}, {"id": 2, "text": "Für die Berechnung der Quotenbasismenge stehen verschiedene Verfahren zur Verfügung.", "is_correct": true}, {"id": 3, "text": "Eine Quotenbasismenge kann nur manuell erfasst werden.", "is_correct": false}, {"id": 4, "text": "Eine Quotenbasismenge ist sinnvoll, wenn Sie eine neue Bezugsquelle zu einer bestehenden Quotierung hinzufügen.", "is_correct": true}]}, {"id": "MM-1-Q27", "modul": "MM", "kategorie": 1, "frage_nr": 27, "question": "Sie können die Belegübersicht in der Bestelltransaktion verwenden. Welche Belege können Sie durch einen Doppelklick auf die entsprechende Position anzeigen?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Bestellanforderungen", "is_correct": true}, {"id": 2, "text": "Bestellungen", "is_correct": true}, {"id": 3, "text": "Angebote", "is_correct": false}, {"id": 4, "text": "Lieferpläne", "is_correct": false}]}, {"id": "MM-1-Q28", "modul": "MM", "kategorie": 1, "frage_nr": 28, "question": "Auf welche Art und Weise kann ein Orderbuch verwendet werden?", "select_count": 3, "type": "multi", "options": [{"id": 1, "text": "Das Orderbuch kann verwendet werden, um Bezugsquellen als fixiert zu kennzeichnen.", "is_correct": true}, {"id": 2, "text": "Das Orderbuch kann verwendet werden, um einen Lieferanten vollständig für den Einkauf zu sperren.", "is_correct": false}, {"id": 3, "text": "Das Orderbuch wird pro Material und Werk gepflegt.", "is_correct": true}, {"id": 4, "text": "Das Orderbuch kann zum Einschränken von Bezugsquellen verwendet werden.", "is_correct": true}, {"id": 5, "text": "Das Orderbuch wird pro Lieferant und Einkaufsorganisation gepflegt.", "is_correct": false}]}, {"id": "MM-1-Q29", "modul": "MM", "kategorie": 1, "frage_nr": 29, "question": "Auf welche Weise können Geschäftspartner von der Buchhaltung und vom Einkauf verwendet werden?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Geschäftspartnerdaten werden immer zentral angelegt. Daher müssen Sie beim Anlegen neuer Stammsätze nicht vorher prüfen, ob der Lieferant bereits im Stammdatenverzeichnis enthalten ist.", "is_correct": false}, {"id": 2, "text": "Der Geschäftspartner enthält alle Informationen zum Lieferanten, die die Buchhaltung und der Einkauf für die Abwicklung aller relevanten Geschäftsvorfälle benötigen.", "is_correct": true}, {"id": 3, "text": "Wenn Sie Rechnungen und Gutschriften buchen, werden alle erforderlichen Daten automatisch an die Buchhaltung weitergeleitet.", "is_correct": true}, {"id": 4, "text": "Wenn in der Buchhaltung neue Geschäftspartner angelegt wurden, können diese im Einkauf nicht aufgerufen werden. Neue Geschäftspartner müssen gemäß den separaten Einkaufsrichtlinien angelegt werden.", "is_correct": false}]}, {"id": "MM-1-Q30", "modul": "MM", "kategorie": 1, "frage_nr": 30, "question": "Auf welche Weisen können Sie im SAP-System navigieren?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Aufruf von Transaktionen innerhalb von Excel", "is_correct": false}, {"id": 2, "text": "Favoriten", "is_correct": true}, {"id": 3, "text": "Eingeben von Transaktionscodes im Befehlsfeld", "is_correct": true}, {"id": 4, "text": "Verwenden der Statusleiste", "is_correct": false}]}, {"id": "MM-1-Q31", "modul": "MM", "kategorie": 1, "frage_nr": 31, "question": "Welche Informationen sind erforderlich, wenn Sie eine Limitbestellung anlegen?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Nettopreis", "is_correct": false}, {"id": 2, "text": "Bestellmenge", "is_correct": false}, {"id": 3, "text": "Erwarteter Wert", "is_correct": true}, {"id": 4, "text": "Limit", "is_correct": true}]}, {"id": "MM-1-Q32", "modul": "MM", "kategorie": 1, "frage_nr": 32, "question": "Sie fordern Auftragsbestätigungen für alle Bestellvorgänge von einem bestimmten Lieferanten an. Daher möchten Sie standardmäßig das Kennzeichen \"Bestätigungspflicht\" setzen. Wo im System nehmen Sie diese Einstellung vor?", "select_count": 1, "type": "single", "options": [{"id": 1, "text": "In den Einkaufsdaten des Materialstammsatzes", "is_correct": false}, {"id": 2, "text": "In den Einkaufsdaten des Geschäftspartners", "is_correct": true}, {"id": 3, "text": "In den Einkaufsdaten des Infosatzes", "is_correct": false}, {"id": 4, "text": "In den Grunddaten des Materialstammsatzes", "is_correct": false}]}, {"id": "MM-1-Q33", "modul": "MM", "kategorie": 1, "frage_nr": 33, "question": "Auf welche Weise können Partnerrollen in Lieferantenstammsätzen verwendet werden?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Die Partnerrolle \"Warenlieferant\" sollte in einem Lieferantenstammsatz gepflegt werden. Dies ist nur möglich, wenn ein Lieferantenstammsatz auch für den Warenlieferanten selbst angelegt wurde.", "is_correct": true}, {"id": 2, "text": "Eine Partnerrolle kann verwendet werden, um sicherzustellen, dass ein alternativer Rechnungssteller während der Rechnungserfassung automatisch vorgeschlagen wird.", "is_correct": true}, {"id": 3, "text": "Sie müssen eine spezielle Transaktion verwenden, um Partnerrollen in einem Lieferantenstammsatz einzugeben und zu ändern.", "is_correct": false}, {"id": 4, "text": "In einem beliebigen Lieferantenstammsatz kann nur eine einzige Partnerrolle gepflegt werden.", "is_correct": false}]}, {"id": "MM-1-Q34", "modul": "MM", "kategorie": 1, "frage_nr": 34, "question": "Welche Belege legt das System an, wenn Sie eine Rechnung in der Logistik-Rechnungsprüfung erfassen?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Einen Rechnungsbeleg (MM-Beleg)", "is_correct": true}, {"id": 2, "text": "Einen Obligobeleg (CO-Beleg)", "is_correct": false}, {"id": 3, "text": "Einen Buchhaltungsbeleg (FI-Beleg)", "is_correct": true}, {"id": 4, "text": "Einen Wareneingangsbeleg (MM-Beleg)", "is_correct": false}]}, {"id": "MM-1-Q35", "modul": "MM", "kategorie": 1, "frage_nr": 35, "question": "Sie setzen beim Anlegen einer neuen Bestellposition das Kennzeichen \"InfoUpdate\". Was bewirkt dieses Kennzeichen?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Wenn dieses Kennzeichen gesetzt ist, werden die Bestellnummer sowie die Position der Bestellung im Infosatz fortgeschrieben.", "is_correct": true}, {"id": 2, "text": "Wenn dieses Kennzeichen gesetzt ist und ein Infosatz bereits vorhanden ist, werden die dort bereits gepflegten Konditionen aktualisiert.", "is_correct": false}, {"id": 3, "text": "Wenn dieses Kennzeichen gesetzt ist und noch kein Infosatz vorhanden ist, wird dieser automatisch angelegt.", "is_correct": true}, {"id": 4, "text": "Dieses Kennzeichen steuert, welcher Preis bei der nächsten Bestellung vorgeschlagen wird.", "is_correct": false}]}, {"id": "MM-1-Q36", "modul": "MM", "kategorie": 1, "frage_nr": 36, "question": "Sie verwenden das Freigabeverfahren für Bestellungen. Sie sind dafür zuständig, einige dieser Bestellungen freizugeben. Was benötigen Sie, um eine Bestellung freizugeben?", "select_count": 1, "type": "single", "options": [{"id": 1, "text": "Die Berechtigung zum Freigeben von Bestellungen mit einem bestimmten Freigabekennzeichen", "is_correct": false}, {"id": 2, "text": "Die Berechtigung zum Freigeben von Bestellungen mit bestimmten Freigabegrenzen", "is_correct": false}, {"id": 3, "text": "Die Berechtigung zum Freigeben von Bestellungen mit einer bestimmten Freigabeklasse", "is_correct": false}, {"id": 4, "text": "Die Berechtigung zum Freigeben von Bestellungen mit einem bestimmten Freigabecode", "is_correct": true}]}, {"id": "MM-1-Q37", "modul": "MM", "kategorie": 1, "frage_nr": 37, "question": "Ein Kontrakt mit einem Lieferanten wird als Rahmenvertrag verwendet, für den einzelne Abrufe während der Vertragslaufzeit angelegt werden. Welche Optionen stehen Ihnen beim Anlegen eines Kontraktabrufs zur Verfügung?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Starten Sie in der Transaktion \"Kontraktabruf anlegen\", und stellen Sie dann den Bezug zum Kontrakt her.", "is_correct": false}, {"id": 2, "text": "Starten Sie die Transaktion \"Kontrakt ändern\" und dann die Folgefunktion \"Kontraktabruf\" auswählen.", "is_correct": false}, {"id": 3, "text": "Starten Sie die Transaktion \"Bestellung anlegen\", und stellen Sie dann den Bezug zum Kontrakt her.", "is_correct": true}, {"id": 4, "text": "Starten Sie die Transaktion \"Bestellerzeugung aus Bestellanforderungen\", und treffen Sie dann die Auswahl entsprechend des Kontrakts.", "is_correct": true}]}, {"id": "MM-1-Q38", "modul": "MM", "kategorie": 1, "frage_nr": 38, "question": "Die Bestandsübersicht zeigt Ihnen die Menge des verfügbaren Materials an. Auf welcher Ebene werden Bestände aus Bestandsführungsperspektive auf Mengenebene verwaltet?", "select_count": 1, "type": "single", "options": [{"id": 1, "text": "Auf Lagerplatzebene", "is_correct": false}, {"id": 2, "text": "Auf Buchungskreisebene", "is_correct": false}, {"id": 3, "text": "Auf Lagerortebene", "is_correct": true}, {"id": 4, "text": "Auf Lagernummerebene", "is_correct": false}]}, {"id": "MM-1-Q39", "modul": "MM", "kategorie": 1, "frage_nr": 39, "question": "Welche der folgenden Aussagen zu Konditionen im Einkauf sind richtig?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Konditionen können nur auf der jeweiligen Positionsebene gepflegt werden, Konditionen im Belegkopf, die für alle Postionen gelten, sind nicht möglich.", "is_correct": false}, {"id": 2, "text": "In Bestellanforderungen kann der Bruttopreis als Kondition eingegeben werden, ebenso wie Zuschläge und Rabatte. Frachtkosten und Skonti können nicht eingeben werden.", "is_correct": false}, {"id": 3, "text": "Wenn eine neue Bestellposition angelegt wird, werden Konditionen aus einem Rahmenvertrag nur bei einem Kontraktabruf vorgeschlagen", "is_correct": true}, {"id": 4, "text": "Konditionen können u.a. in Angeboten, Infosätzen, Rahmenverträgen und Bestellungen gepflegt werden.", "is_correct": true}]}, {"id": "MM-1-Q40", "modul": "MM", "kategorie": 1, "frage_nr": 40, "question": "Was müssen Sie berücksichtigen, wenn Sie eine Bestellung für ein Material anlegen, um den Lagerbestand für dieses Material zu erhöhen?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Sie müssen einen Lagerort in der Bestellposition eingeben.", "is_correct": false}, {"id": 2, "text": "Die Position darf nicht kontiert sein.", "is_correct": true}, {"id": 3, "text": "Sie können wählen, ob der Lagerbestand durch den Wareneingang oder durch den Rechnungseingang aktualisiert werden soll.", "is_correct": false}, {"id": 4, "text": "Sie müssen eine Materialnummer in der Bestellposition eingeben.", "is_correct": true}]}, {"id": "MM-1-Q41", "modul": "MM", "kategorie": 1, "frage_nr": 41, "question": "In der Bestelltransaktion können Sie in der Belegübersicht eine Bestellung mit Bezug schnell anlegen. Welche Methoden können Sie verwenden, um einen Beleg aus der Belegübersicht zu kopieren?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Doppelklick auf den Beleg", "is_correct": false}, {"id": 2, "text": "Drag-and-Drop", "is_correct": true}, {"id": 3, "text": "Markieren des Belegs und Auswahl von Übernehmen", "is_correct": true}, {"id": 4, "text": "Einfacher Klick auf den Beleg", "is_correct": false}]}, {"id": "MM-1-Q42", "modul": "MM", "kategorie": 1, "frage_nr": 42, "question": "Bei jeder Bestellposition, die mit Bezug zu einer Kontraktposition angelegt wurde, wird die Abrufdokumentation für die Kontraktposition aktualisiert. Welche Informationen sind in der Abrufdokumentation verfügbar?", "select_count": 3, "type": "multi", "options": [{"id": 1, "text": "Die Nummer der jeweiligen Bestellung", "is_correct": true}, {"id": 2, "text": "Das Lieferdatum jedes Abrufs", "is_correct": false}, {"id": 3, "text": "Die bereits abgerufene Menge", "is_correct": true}, {"id": 4, "text": "Der Name des jeweiligen Erstellers eines Abrufes", "is_correct": false}, {"id": 5, "text": "Der Bestellwert", "is_correct": true}]}, {"id": "MM-1-Q43", "modul": "MM", "kategorie": 1, "frage_nr": 43, "question": "Wie wird im Einkauf der Nettopreis berechnet?", "select_count": 1, "type": "single", "options": [{"id": 1, "text": "Bruttopreis minus Rabatte plus Zuschläge ohne Berücksichtigung von Bezugsnebenkosten oder Skonti", "is_correct": true}, {"id": 2, "text": "Bruttopreis plus Bezugsnebenkosten minus Skonto", "is_correct": false}, {"id": 3, "text": "Bruttopreis plus Zuschläge plus Bezugsnebenkosten", "is_correct": false}, {"id": 4, "text": "Bruttopreis minus Rabatte plus Skonto", "is_correct": false}]}, {"id": "MM-1-Q44", "modul": "MM", "kategorie": 1, "frage_nr": 44, "question": "Welche der folgenden Aussagen über Buchungskreis und Mandant sind richtig?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Ein Buchungskreis ist für das externe Rechnungswesen eine geschlossene Einheit.", "is_correct": true}, {"id": 2, "text": "Ein Mandant ist kaufmännisch, organisatorisch und technisch gesehen eine geschlossene Einheit.", "is_correct": true}, {"id": 3, "text": "Es besteht eine 1:1-Beziehung zwischen einem Mandanten und einem Buchungskreis.", "is_correct": false}, {"id": 4, "text": "Ein Benutzer muss immer einem einzigen Buchungskreis zugeordnet werden", "is_correct": false}]}, {"id": "MM-1-Q45", "modul": "MM", "kategorie": 1, "frage_nr": 45, "question": "In welcher Reihenfolge werden die Konditionen vom Infosatz festgelegt, wenn Sie eine Bestellung anlegen?", "select_count": 1, "type": "single", "options": [{"id": 1, "text": "1. Konditionen für die Einkaufsorganisation mit Werk, 2. Konditionen für die Einkaufsorganisation, 3. Konditionen aus dem letzten Beleg", "is_correct": true}, {"id": 2, "text": "1. Konditionen für die Einkaufsorganisation, 2. Konditionen aus dem letzten Beleg, 3. Konditionen für die Einkaufsorganisation mit Werk", "is_correct": false}, {"id": 3, "text": "1. Konditionen für die Einkaufsorganisation, 2. Konditionen für die Einkaufsorganisation mit Werk, 3. Konditionen aus dem letzten Beleg", "is_correct": false}, {"id": 4, "text": "1. Konditionen aus dem letzten Beleg, 2. Konditionen für die Einkaufsorganisation mit Werk, 3. Konditionen für die Einkaufsorganisation", "is_correct": false}]}, {"id": "MM-1-Q46", "modul": "MM", "kategorie": 1, "frage_nr": 46, "question": "In welcher der folgenden Fälle müssen Sie keinen Bewertungspreis eingeben?", "select_count": 1, "type": "single", "options": [{"id": 1, "text": "Wenn das Material nicht bewertet ist oder keinen Stammsatz hat, muss der Bewertungspreis nie eingegeben werden", "is_correct": false}, {"id": 2, "text": "Bei Anlegen einer BANF muss nie ein Bewertungspreis manuell eingeben", "is_correct": false}, {"id": 3, "text": "Wenn Sie eine Bestellanforderungsposition für ein bewertetes Material anlegen, müssen Sie keinen Bewertungspreis eingeben , weil er aus dem MatStamm kommt", "is_correct": true}, {"id": 4, "text": "Wenn ein Infosatz mit gültigen Konditionen zugeordnet wurde, müssen Sie keinen Bewertungspreis eingeben, weil dieser aus dem Infosatz kommt", "is_correct": false}]}, {"id": "MM-1-Q47", "modul": "MM", "kategorie": 1, "frage_nr": 47, "question": "Sie können Fixierungszeiträume verwenden, um den Verbindlichkeitsgrad von Einteilungen zu definieren. Folglich kann ein Einteilungsdatum in der nahen Zukunft einen höheren Verbindlichkeitsgrad haben als ein Einteilungsdatum in der fernen Zukunft. Welche Aussagen zu Fixierungszeiträumen ist richtig?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "Einteilungen im ersten Fixierungszeitraum haben einen geringeren Verbindlichkeitsgrad als Einteilung im zweiten Fixierungszeitraum.", "is_correct": false}, {"id": 2, "text": "Sowohl der erste als auch der zweite Fixierungszeitraum werden in den Einteilungen gedruckt", "is_correct": true}, {"id": 3, "text": "Einteilungen im zweiten Fixierungszeitraum haben einen geringeren Verbindlichkeitsgrad als Einteilung im ersten Fixierungszeitraum.", "is_correct": true}, {"id": 4, "text": "Der erste Fixierungszeitraum gibt die Periode an, in der Einteilung nicht fixiert sind und daher nicht als verbindliche Bestellung betrachtet werden können", "is_correct": false}]}, {"id": "MM-1-Q48", "modul": "MM", "kategorie": 1, "frage_nr": 48, "question": "Welche WE/RE Steuerung ist bei Rechnungsplänen zulässig?", "select_count": 2, "type": "multi", "options": [{"id": 1, "text": "WE Kennzeichen gesetzt, WE unbewertet gesetzt, Rechnungskennzeichen nicht gesetzt", "is_correct": false}, {"id": 2, "text": "WE Kennzeichen gesetzt, WE unbewertet gesetzt, Rechnungskennzeichen gesetzt", "is_correct": true}, {"id": 3, "text": "WE Kennzeichen nicht gesetzt, WE unbewertet nicht gesetzt, Rechnungskennzeichen gesetzt", "is_correct": true}, {"id": 4, "text": "WE Kennzeichen gesetzt, WE unbewertet nicht gesetzt, Rechnungskennzeichen gesetzt", "is_correct": false}]}];
+
+    const STORAGE_REVIEW = "sap_mm_review_ids_v1";
+    const STORAGE_LAST = "sap_mm_last_score_v1";
+
+    let state = {
+      mode: "drill",
+      questions: [],
+      index: 0,
+      selected: new Set(),
+      checked: false,
+      answers: [], // { id, question, correct, userIds }
+      timerSec: 3600,
+      timerId: null
+    };
+
+    // Helpers
+    const $ = id => document.getElementById(id);
+    const getReviewSet = () => new Set(JSON.parse(localStorage.getItem(STORAGE_REVIEW) || "[]"));
+    const saveReviewSet = set => localStorage.setItem(STORAGE_REVIEW, JSON.stringify([...set]));
+    const shuffle = arr => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    function updateStartStats() {
+      const rSet = getReviewSet();
+      $("stat-total").textContent = RAW_QUESTIONS.length;
+      $("stat-review").textContent = rSet.size;
+      $("review-count-inline").textContent = rSet.size;
+      const last = localStorage.getItem(STORAGE_LAST);
+      $("stat-last").textContent = last ? last : "–";
+    }
+
+    // Mode Selection
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.mode = btn.dataset.mode;
+      });
+    });
+
+    $("clear-data-btn").addEventListener("click", () => {
+      if (confirm("Alle Markierungen und das letzte Ergebnis löschen?")) {
+        localStorage.removeItem(STORAGE_REVIEW);
+        localStorage.removeItem(STORAGE_LAST);
+        updateStartStats();
+      }
+    });
+
+    function startQuiz(customList = null) {
+      const doShuffle = $("shuffle-toggle").checked;
+      let pool = customList;
+      if (!pool) {
+        if (state.mode === "review") {
+          const rSet = getReviewSet();
+          pool = RAW_QUESTIONS.filter(q => rSet.has(q.id));
+          if (pool.length === 0) {
+            alert("Du hast noch keine Fragen zum Wiederholen markiert.");
+            return;
+          }
+        } else {
+          pool = [...RAW_QUESTIONS];
+        }
+      }
+      state.questions = (doShuffle ? shuffle(pool) : pool).map(q => ({
+        ...q,
+        options: doShuffle ? shuffle(q.options) : [...q.options]
+      }));
+      state.index = 0;
+      state.answers = [];
+      state.selected = new Set();
+      state.checked = false;
+
+      if (state.timerId) clearInterval(state.timerId);
+      if (state.mode === "exam") {
+        state.timerSec = 60 * 60;
+        $("timer-badge").classList.remove("hidden");
+        updateTimerUI();
+        state.timerId = setInterval(() => {
+          state.timerSec--;
+          updateTimerUI();
+          if (state.timerSec <= 0) finishQuiz();
+        }, 1000);
+      } else {
+        $("timer-badge").classList.add("hidden");
+      }
+
+      $("start-screen").classList.add("hidden");
+      $("summary-screen").classList.add("hidden");
+      $("quiz-screen").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(state.timerSec / 60)).padStart(2, "0");
+      const s = String(state.timerSec % 60).padStart(2, "0");
+      $("timer-badge").textContent = `${m}:${s}`;
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.index];
+      state.selected = new Set();
+      state.checked = false;
+
+      const pct = ((state.index) / state.questions.length) * 100;
+      $("progress-bar").style.width = `${pct}%`;
+      $("q-counter").textContent = `Frage ${state.index + 1} von ${state.questions.length} • ${q.id}`;
+      $("question-text").textContent = q.question;
+      $("question-hint").textContent = q.select_count === 1
+        ? "Wähle 1 richtige Antwort."
+        : `Wähle ${q.select_count} richtige Antworten.`;
+
+      const list = $("options-list");
+      list.innerHTML = "";
+      q.options.forEach(opt => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.dataset.id = opt.id;
+        div.innerHTML = `
+          <div class="checkbox-ui"></div>
+          <div>
+            <div>${opt.text}</div>
+            <div class="opt-sub hidden"></div>
+          </div>
+        `;
+        div.addEventListener("click", () => toggleOption(opt.id, q.select_count));
+        list.appendChild(div);
+      });
+
+      $("feedback-box").classList.add("hidden");
+      $("check-btn").textContent = state.mode === "exam" ? "Antwort speichern & weiter" : "Prüfen";
+      $("check-btn").classList.remove("hidden");
+      $("next-btn").classList.add("hidden");
+      $("finish-early-btn").classList.toggle("hidden", state.answers.length === 0);
+      $("finish-early-btn").textContent = `Jetzt beenden (${state.answers.length} beantwortet)`;
+      updateMarkButton();
+    }
+
+    function toggleOption(optId, maxSelect) {
+      if (state.checked) return;
+      if (maxSelect === 1) {
+        state.selected = new Set([optId]);
+      } else {
+        if (state.selected.has(optId)) state.selected.delete(optId);
+        else state.selected.add(optId);
+      }
+      document.querySelectorAll(".option").forEach(el => {
+        const id = Number(el.dataset.id);
+        const sel = state.selected.has(id);
+        el.classList.toggle("selected", sel);
+        el.querySelector(".checkbox-ui").textContent = sel ? "✓" : "";
+      });
+    }
+
+    function evaluateCurrent() {
+      const q = state.questions[state.index];
+      const correctIds = new Set(q.options.filter(o => o.is_correct).map(o => o.id));
+      const isExact = state.selected.size === correctIds.size && [...state.selected].every(id => correctIds.has(id));
+      state.answers.push({ id: q.id, question: q.question, correct: isExact, raw: q });
+      return { correctIds, isExact };
+    }
+
+    $("check-btn").addEventListener("click", () => {
+      if (state.selected.size === 0) {
+        alert("Bitte wähle mindestens eine Antwort aus.");
+        return;
+      }
+      const { correctIds, isExact } = evaluateCurrent();
+      if (state.mode === "exam") {
+        goNext();
+        return;
+      }
+      state.checked = true;
+      document.querySelectorAll(".option").forEach(el => {
+        const id = Number(el.dataset.id);
+        const isCorrect = correctIds.has(id);
+        const isSel = state.selected.has(id);
+        const cb = el.querySelector(".checkbox-ui");
+        const sub = el.querySelector(".opt-sub");
+        el.classList.remove("selected");
+        if (isSel && isCorrect) {
+          el.classList.add("correct");
+          cb.textContent = "✓";
+        } else if (isSel && !isCorrect) {
+          el.classList.add("wrong");
+          cb.textContent = "✕";
+        } else if (!isSel && isCorrect) {
+          el.classList.add("missed");
+          cb.textContent = "!";
+          sub.textContent = "Richtig, aber nicht gewählt";
+          sub.classList.remove("hidden");
+        }
+      });
+
+      const fb = $("feedback-box");
+      fb.classList.remove("hidden", "ok", "bad");
+      if (isExact) {
+        fb.classList.add("ok");
+        fb.innerHTML = "<strong>Richtig.</strong> Alle richtigen Antworten gewählt, keine falsche.";
+      } else {
+        fb.classList.add("bad");
+        fb.innerHTML = "<strong>Nicht ganz.</strong> Für einen Punkt müssen genau die richtigen Antworten gewählt sein.";
+      }
+
+      $("check-btn").classList.add("hidden");
+      $("next-btn").classList.remove("hidden");
+      $("next-btn").textContent = state.index + 1 === state.questions.length ? "Ergebnis anzeigen" : "Weiter";
+      $("finish-early-btn").classList.remove("hidden");
+      $("finish-early-btn").textContent = `Jetzt beenden (${state.answers.length} beantwortet)`;
+    });
+
+    function goNext() {
+      if (state.index + 1 < state.questions.length) {
+        state.index++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    $("next-btn").addEventListener("click", goNext);
+    $("finish-early-btn").addEventListener("click", finishQuiz);
+    $("quit-btn").addEventListener("click", () => {
+      if (confirm("Quiz wirklich beenden?")) {
+        if (state.timerId) clearInterval(state.timerId);
+        $("quiz-screen").classList.add("hidden");
+        $("start-screen").classList.remove("hidden");
+        updateStartStats();
+      }
+    });
+
+    function updateMarkButton() {
+      const q = state.questions[state.index];
+      const rSet = getReviewSet();
+      const marked = rSet.has(q.id);
+      $("mark-btn").classList.toggle("marked", marked);
+      $("mark-btn").textContent = marked ? "★ Markiert (zum Wiederholen)" : "Zum Wiederholen markieren";
+    }
+
+    $("mark-btn").addEventListener("click", () => {
+      const q = state.questions[state.index];
+      const rSet = getReviewSet();
+      if (rSet.has(q.id)) rSet.delete(q.id);
+      else rSet.add(q.id);
+      saveReviewSet(rSet);
+      updateMarkButton();
+    });
+
+    function finishQuiz() {
+      if (state.timerId) clearInterval(state.timerId);
+      const total = state.answers.length;
+      const right = state.answers.filter(a => a.correct).length;
+      const pct = total > 0 ? Math.round((right / total) * 100) : 0;
+
+      localStorage.setItem(STORAGE_LAST, `${pct}%`);
+      $("score-pct").textContent = `${pct}%`;
+      $("score-frac").textContent = `${right} / ${total}`;
+      $("summary-subtitle").textContent = pct >= 68
+        ? "Stark! Über der typischen Bestehensgrenze."
+        : "Weiter üben – markiere unsichere Fragen zur Wiederholung.";
+
+      const rl = $("review-list");
+      rl.innerHTML = "";
+      state.answers.forEach(a => {
+        const d = document.createElement("div");
+        d.className = `review-item ${a.correct ? "ok" : "bad"}`;
+        d.innerHTML = `<strong>${a.id}</strong> — ${a.correct ? "Richtig" : "Falsch"}<div style="color:#4b5563;margin-top:2px;">${a.question}</div>`;
+        rl.appendChild(d);
+      });
+
+      const wrongRaw = state.answers.filter(a => !a.correct).map(a => a.raw);
+      $("retry-wrong-btn").classList.toggle("hidden", wrongRaw.length === 0);
+      $("retry-wrong-btn").onclick = () => startQuiz(wrongRaw);
+
+      $("quiz-screen").classList.add("hidden");
+      $("summary-screen").classList.remove("hidden");
+      updateStartStats();
+    }
+
+    $("start-btn").addEventListener("click", () => startQuiz());
+    $("home-btn").addEventListener("click", () => {
+      $("summary-screen").classList.add("hidden");
+      $("start-screen").classList.remove("hidden");
+      updateStartStats();
+    });
+
+    updateStartStats();
+  </script>
+</body>
+</html>
